@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "SmartStock AI — E-Commerce Demand & Inventory Optimizer",
+  "version": "1.0.0",
+  "description": "Explainable Hybrid ML (XGBoost + LSTM + Random Forest + SHAP) demand forecasting and smart inventory optimization extension for e-commerce platforms.",
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://localhost:8000/*",
+    "http://127.0.0.1:8000/*",
+    "http://localhost:8501/*"
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "SmartStock AI Forecast & Inventory",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background/service_worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.amazon.com/*",
+        "*://*.amazon.in/*",
+        "*://*.flipkart.com/*",
+        "*://*.shopify.com/*",
+        "*://*.myshopify.com/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "content/content.js"
+      ],
+      "css": [
+        "content/content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartStock AI — Demand & Inventory</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">SS</div>
+        <div>
+          <h1>SmartStock AI</h1>
+          <p class="subtitle">XGBoost · LSTM · Random Forest · SHAP</p>
+        </div>
+      </div>
+      <span id="modeBadge" class="badge badge-sim">Simulation</span>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="forecast">Forecast & Stock</button>
+      <button class="tab" data-tab="shap">SHAP Explain</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </nav>
+
+    <!-- Product Context Input Bar -->
+    <section class="product-card" id="productContextCard">
+      <div class="product-header">
+        <input id="productTitle" type="text" class="product-title-input" value="Wireless Noise-Canceling Headphones" placeholder="Product Name" />
+        <button id="refreshBtn" class="btn-icon" title="Recalculate Forecast">↻</button>
+      </div>
+      <div class="input-grid">
+        <label>
+          <span>Price ($)</span>
+          <input id="inputPrice" type="number" min="1" step="0.01" value="79.99" />
+        </label>
+        <label>
+          <span>Discount (%)</span>
+          <input id="inputDiscount" type="number" min="0" max="90" value="15" />
+        </label>
+        <label>
+          <span>Stock (Units)</span>
+          <input id="inputStock" type="number" min="0" value="42" />
+        </label>
+        <label>
+          <span>Avg Daily Sales</span>
+          <input id="inputDailySales" type="number" min="1" value="11" />
+        </label>
+      </div>
+    </section>
+
+    <!-- TAB 1: FORECAST & INVENTORY -->
+    <main id="tab-forecast" class="tab-panel active">
+      <div class="kpi-row">
+        <div class="kpi-card primary">
+          <span class="kpi-label">7-Day Hybrid Forecast</span>
+          <strong class="kpi-value" id="valEnsemble7d">--</strong>
+          <span class="kpi-sub" id="valDailyForecast">-- units/day</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">30-Day Projection</span>
+          <strong class="kpi-value" id="valEnsemble30d">--</strong>
+          <span class="kpi-sub" id="valDaysCover">-- days cover</span>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-title">Hybrid Model Breakdown (7-Day)</div>
+        <div class="model-bars">
+          <div class="model-row">
+            <span class="model-name">XGBoost (40%)</span>
+            <div class="bar-track"><div id="barXgb" class="bar-fill xgb"></div></div>
+            <span id="valXgb" class="model-num">--</span>
+          </div>
+          <div class="model-row">
+            <span class="model-name">LSTM (35%)</span>
+            <div class="bar-track"><div id="barLstm" class="bar-fill lstm"></div></div>
+            <span id="valLstm" class="model-num">--</span>
+          </div>
+          <div class="model-row">
+            <span class="model-name">Random Forest (25%)</span>
+            <div class="bar-track"><div id="barRf" class="bar-fill rf"></div></div>
+            <span id="valRf" class="model-num">--</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header-row">
+          <span class="panel-title">Smart Inventory Optimization</span>
+          <span id="stockStatusPill" class="status-pill healthy">Optimal Stock</span>
+        </div>
+        <div class="inv-grid">
+          <div class="inv-item">
+            <span>Safety Stock</span>
+            <strong id="valSafetyStock">--</strong>
+          </div>
+          <div class="inv-item">
+            <span>Reorder Point</span>
+            <strong id="valReorderPoint">--</strong>
+          </div>
+          <div class="inv-item">
+            <span>Optimal Stock</span>
+            <strong id="valOptimalStock">--</strong>
+          </div>
+          <div class="inv-item highlight">
+            <span>Reorder Qty</span>
+            <strong id="valReorderQty">--</strong>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: SHAP EXPLAINABILITY -->
+    <main id="tab-shap" class="tab-panel">
+      <section class="panel">
+        <div class="panel-title">SHAP Feature Contributions (7-Day Units)</div>
+        <p class="hint">Shows why the Hybrid ML model adjusted demand from the <strong id="shapBaseline">--</strong> unit baseline.</p>
+        <div id="shapList" class="shap-list"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-title">Managerial Insight</div>
+        <p id="shapNarrative" class="narrative">Calculating explanation...</p>
+      </section>
+    </main>
+
+    <!-- TAB 3: SETTINGS -->
+    <main id="tab-settings" class="tab-panel">
+      <section class="panel settings-form">
+        <label class="field">
+          <span>FastAPI / ML Backend URL</span>
+          <input id="setApiUrl" type="url" placeholder="http://localhost:8000/predict" />
+        </label>
+        <label class="field">
+          <span>Streamlit Dashboard URL</span>
+          <input id="setStreamlitUrl" type="url" placeholder="http://localhost:8501" />
+        </label>
+        <div class="input-grid two-col">
+          <label class="field">
+            <span>Supplier Lead Time (days)</span>
+            <input id="setLeadTime" type="number" min="1" max="60" value="5" />
+          </label>
+          <label class="field">
+            <span>Service Level</span>
+            <select id="setServiceLevel">
+              <option value="1.28">90% (Z = 1.28)</option>
+              <option value="1.65" selected>95% (Z = 1.65)</option>
+              <option value="2.33">99% (Z = 2.33)</option>
+            </select>
+          </label>
+        </div>
+        <label class="checkbox-row">
+          <input id="setShowOverlay" type="checkbox" checked />
+          <span>Show floating widget on e-commerce pages</span>
+        </label>
+        <div class="btn-row">
+          <button id="saveSettingsBtn" class="btn-primary">Save Settings</button>
+          <button id="openStreamlitBtn" class="btn-secondary">Open Streamlit</button>
+        </div>
+        <p id="saveToast" class="toast hidden">Settings saved!</p>
+      </section>
+    </main>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
